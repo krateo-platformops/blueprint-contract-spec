@@ -1,0 +1,84 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ${{ vars.CI_RUNNER_LINUX || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.23"
+
+      - name: Unit tests
+        run: go test ./...
+
+      - name: Build validator
+        run: go build -o contract-validator ./cmd/contract-validator
+
+      - name: Sample chart must conform (green path)
+        run: ./contract-validator charts/sample-blueprint
+
+      - name: Non-conformant chart must be rejected (red path)
+        run: |
+          if ./contract-validator testdata/nonconformant-chart; then
+            echo "::error::validator accepted a non-conformant chart"
+            exit 1
+          fi
+
+      - name: Legacy v1 (serviceContract) must still validate, with a deprecation warning
+        run: |
+          ./contract-validator testdata/legacy-v1-chart 2> v1.stderr
+          cat v1.stderr
+          grep -q 'serviceContract.*deprecated and read-only.*blueprintContract' v1.stderr
+
+      - name: Legacy v1alpha1 must still validate
+        run: ./contract-validator internal/validator/testdata/v1/valid-v1alpha1.yaml
+
+      - name: Both blueprintContract and serviceContract present must be rejected (red path)
+        run: |
+          if ./contract-validator internal/validator/testdata/v2/both-keys.yaml; then
+            echo "::error::validator accepted a document declaring both contract keys"
+            exit 1
+          fi
+
+      - name: Legacy schemas are read-only (sha256 pinned)
+        run: sha256sum -c schemas/LEGACY.sha256
+
+      - name: Null override deletes the key (green path, as Helm does)
+        run: ./contract-validator -f internal/validator/testdata/v2/override-null-optional.yaml charts/sample-blueprint
+
+      - name: Null override of a required key must be rejected (red path)
+        run: |
+          if ./contract-validator -f internal/validator/testdata/v2/override-null-required.yaml charts/sample-blueprint; then
+            echo "::error::validator accepted a document with a required key deleted by null"
+            exit 1
+          fi
+
+      - name: Sample chart schema in sync with published contract
+        run: diff -u schemas/v2/values.schema.json charts/sample-blueprint/values.schema.json
+
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.19.0
+
+      - name: Helm lint (validates values against embedded schema)
+        run: |
+          helm lint charts/sample-blueprint
+          helm template test charts/sample-blueprint > /dev/null
+
+      - name: Helm agrees on the null override (parity with the validator)
+        run: |
+          helm template test charts/sample-blueprint -f internal/validator/testdata/v2/override-null-optional.yaml > /dev/null
+          if helm template test charts/sample-blueprint -f internal/validator/testdata/v2/override-null-required.yaml > /dev/null 2>&1; then
+            echo "::error::helm accepted a document the validator rejects"
+            exit 1
+          fi

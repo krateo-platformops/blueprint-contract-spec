@@ -1,0 +1,5 @@
+# Tag-safe: digits, letters, '-' and '_', exactly 63 characters.
+blueprintContract:
+  ticketing:
+    routing:
+      queue: "0a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-a_-z-"

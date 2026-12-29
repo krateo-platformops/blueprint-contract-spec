@@ -1,0 +1,5 @@
+apiVersion: v2
+name: nonconformant-blueprint
+description: Deliberately non-conformant v2 chart used by CI to prove the validator rejects it.
+type: application
+version: 0.1.0

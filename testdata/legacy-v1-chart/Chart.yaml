@@ -1,0 +1,5 @@
+apiVersion: v2
+name: legacy-v1-chart
+description: Legacy contract-v1 (serviceContract) chart kept as a fixture so v1 stays covered during the migration window. Read-only; do not copy for new work.
+type: application
+version: 0.1.0

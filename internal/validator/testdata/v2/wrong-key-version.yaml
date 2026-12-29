@@ -1,0 +1,6 @@
+# v1 declared under the v2 key: a version is only valid under its own key.
+blueprintContract:
+  version: v1
+  blueprint:
+    name: mixed-up
+    displayName: Mixed Up

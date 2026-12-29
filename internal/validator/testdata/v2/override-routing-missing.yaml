@@ -1,0 +1,4 @@
+# routing is required, because routing.queue is.
+blueprintContract:
+  ticketing:
+    routing: null

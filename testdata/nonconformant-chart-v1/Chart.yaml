@@ -1,0 +1,5 @@
+apiVersion: v2
+name: nonconformant-v1-chart
+description: Deliberately non-conformant v1 (legacy) chart used by CI to prove the validator rejects it.
+type: application
+version: 0.1.0

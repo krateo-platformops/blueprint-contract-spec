@@ -1,0 +1,52 @@
+serviceContract:
+  version: v1alpha1
+  service:
+    name: legacy-service
+    displayName: Legacy Service
+  identity:
+    keycloak:
+      client:
+        clientId: legacy-service
+        realmRef: org-realm
+      groupsMapper:
+        claim: groups
+  roleMapping:
+    - cmpRole: legacy-viewer
+      nativeRole: reader
+  capabilities:
+    - name: legacy-view
+      title: View legacy resources
+      enforcement: rbac
+      aggregateTo: [viewer]
+      rules:
+        - apiGroups: ["composition.krateo.io"]
+          resources: ["legacies"]
+          verbs: ["get", "list", "watch"]
+    - name: legacy-quota-guard
+      title: Create legacy resources within quota
+      enforcement: abac
+      kyvernoPolicyRef: legacy-quota-guard
+      rules:
+        - apiGroups: ["composition.krateo.io"]
+          resources: ["legacies"]
+          verbs: ["create"]
+  sso:
+    deepLink:
+      urlTemplate: "https://console.legacy.example.com/{org}/{tenant}"
+    logout:
+      mode: oidc-backchannel
+      backchannelLogoutUrl: "https://console.legacy.example.com/oidc/backchannel-logout"
+  usage:
+    interval: 5m
+    metrics:
+      - name: instances.count
+        unit: count
+        kind: gauge
+  health:
+    interval: 1m
+    source:
+      type: adapter
+  tagging:
+    native: false
+  ticketing:
+    category: legacy-services

@@ -1,0 +1,34 @@
+# Non-conformant on purpose:
+#   - roleMapping missing entirely (mandatory)
+#   - capability with unknown enforcement layer and no rules
+#   - sso.logout missing
+#   - health status source missing
+#   - ticketing missing
+serviceContract:
+  version: v1
+  service:
+    name: nonconformant-service
+    displayName: Nonconformant Service
+  identity:
+    keycloak:
+      client:
+        clientId: nonconformant-service
+      groupsMapper:
+        claim: groups
+  capabilities:
+    - name: broken-cap
+      title: Broken capability
+      enforcement: opa
+  sso:
+    deepLink:
+      urlTemplate: "https://console.example.com/{org}/{unknown}"
+  usage:
+    interval: 5m
+    metrics:
+      - name: instances.count
+        unit: count
+        kind: histogram
+  health:
+    interval: 1m
+  tagging:
+    native: maybe
