@@ -190,7 +190,7 @@ func flatten(err error) []string {
 }
 
 func loadYAML(path string) (map[string]interface{}, error) {
-	raw, err := os.ReadFile(path)
+	raw, err := os.ReadFile(path) // #nosec G304 -- the validator reads the chart and values files its user names
 	if err != nil {
 		return nil, err
 	}
