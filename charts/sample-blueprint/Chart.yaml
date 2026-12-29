@@ -1,0 +1,14 @@
+apiVersion: v2
+name: sample-blueprint
+description: >-
+  Reference Krateo blueprint chart, conformant to the blueprint contract
+  (v2). Copy this chart as the starting point for a new blueprint; the
+  OpenStack blueprint is the first real consumer.
+type: application
+version: 0.2.0
+appVersion: "0.2.0"
+keywords:
+  - krateo
+  - blueprint-contract
+annotations:
+  krateo.io/blueprint-contract-version: v2

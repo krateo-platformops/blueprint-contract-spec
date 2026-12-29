@@ -1,0 +1,5 @@
+# routing.queue must be a tag-safe string.
+blueprintContract:
+  ticketing:
+    routing:
+      queue: "platform support"

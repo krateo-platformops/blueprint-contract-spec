@@ -1,0 +1,126 @@
+# Service-specific values live outside the contract stanza and are
+# unconstrained by it (the contract schema allows additional root keys).
+image:
+  repository: ghcr.io/example/sample-service
+  tag: "0.1.0"
+
+# ---------------------------------------------------------------------------
+# Krateo service integration contract.
+# "Conform" = this stanza validates against schemas/<version>/values.schema.json.
+# ---------------------------------------------------------------------------
+serviceContract:
+  version: v1
+
+  service:
+    name: sample-service
+    displayName: Sample Service
+    description: Reference adapter demonstrating a conformant service contract stanza.
+    owner: platform-team
+
+  identity:
+    keycloak:
+      client:
+        clientId: sample-service
+        realmRef: org-realm
+        protocol: openid-connect
+      groupsMapper:
+        claim: groups
+        fullPath: false
+      idpBroker:
+        alias: corporate-idp
+        providerRef: corporate-idp
+
+  roleMapping:
+    - cmpRole: sample-viewer
+      nativeRole: reader
+      scope: project
+      description: Read-only access in the native console.
+    - cmpRole: sample-admin
+      nativeRole: admin
+      scope: project
+      description: Full management access in the native console.
+
+  capabilities:
+    - name: sample-view
+      title: View sample resources
+      description: List and inspect sample resources.
+      enforcement: rbac
+      aggregateTo: [viewer, admin]
+      rules:
+        - apiGroups: ["composition.krateo.io"]
+          resources: ["samples"]
+          verbs: ["get", "list", "watch"]
+    - name: sample-manage
+      title: Create and update sample resources
+      enforcement: rbac
+      aggregateTo: [admin]
+      rules:
+        - apiGroups: ["composition.krateo.io"]
+          resources: ["samples"]
+          verbs: ["create", "update", "patch"]
+    - name: sample-delete
+      title: Delete sample resources
+      description: Destructive operation; requires a step-up authenticated session.
+      enforcement: acr
+      requiresAcr: "urn:krateo:loa:2"
+      aggregateTo: [admin]
+      rules:
+        - apiGroups: ["composition.krateo.io"]
+          resources: ["samples"]
+          verbs: ["delete"]
+    - name: sample-quota-guard
+      title: Create sample resources within tenant quota
+      enforcement: abac
+      aggregateTo: [admin]
+      rules:
+        - apiGroups: ["composition.krateo.io"]
+          resources: ["samples"]
+          verbs: ["create"]
+      abac:
+        match:
+          kinds: ["Sample"]
+        celExpression: "object.spec.replicas <= 10"
+        message: "Tenant quota exceeded: at most 10 replicas per Sample."
+
+  sso:
+    deepLink:
+      urlTemplate: "https://console.sample.example.com/{org}/{tenant}/projects/{project}"
+      preRedirect:
+        type: none
+    logout:
+      mode: oidc-backchannel
+      backchannelLogoutUrl: "https://console.sample.example.com/oidc/backchannel-logout"
+      sessionMaxTtl: 8h
+
+  usage:
+    interval: 5m
+    metrics:
+      - name: instances.count
+        unit: count
+        kind: gauge
+        description: Number of running sample instances.
+      - name: cpu.used
+        unit: cores
+        kind: gauge
+        dimensions: [flavor]
+      - name: cpu.capacity
+        unit: cores
+        kind: capacity
+
+  health:
+    interval: 1m
+    source:
+      type: endpoint
+      endpoint: "https://api.sample.example.com/healthz"
+
+  tagging:
+    native: true
+    remediation: true
+    maxTagsPerResource: 50
+
+  ticketing:
+    category: sample-services
+    subcategory: provisioning
+    routing:
+      queue: platform
+      defaultPriority: normal

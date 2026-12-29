@@ -1,0 +1,19 @@
+{{- /*
+The full contract stanza is published as a labeled ConfigMap so portal
+components (deep-link rendering, health/usage aggregation, ticketing
+routing) can discover blueprints that adopt the contract uniformly, without
+any blueprint-specific code in the CMP core.
+*/ -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.blueprintContract.blueprint.name }}-blueprint-descriptor
+  labels:
+    krateo.io/blueprint-descriptor: "true"
+    app.kubernetes.io/name: {{ .Values.blueprintContract.blueprint.name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    krateo.io/blueprint-contract-version: {{ .Values.blueprintContract.version | quote }}
+data:
+  blueprintContract.yaml: |
+    {{- toYaml .Values.blueprintContract | nindent 4 }}

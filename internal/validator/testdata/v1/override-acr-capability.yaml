@@ -1,0 +1,11 @@
+# Replaces the sample chart's capabilities with a step-up capability that
+# omits requiresAcr (arrays are replaced, not merged, like helm -f).
+serviceContract:
+  capabilities:
+    - name: sample-delete
+      title: Delete sample resources
+      enforcement: acr
+      rules:
+        - apiGroups: ["composition.krateo.io"]
+          resources: ["samples"]
+          verbs: ["delete"]

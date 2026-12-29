@@ -1,0 +1,5 @@
+# routing.queue is required: Helm deletes it.
+blueprintContract:
+  ticketing:
+    routing:
+      queue: null

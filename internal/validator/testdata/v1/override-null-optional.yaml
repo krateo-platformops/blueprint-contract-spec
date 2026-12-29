@@ -1,0 +1,5 @@
+# Helm deletes a key whose override is null, so this leaves the sample
+# chart conformant: the optional description is simply gone.
+serviceContract:
+  service:
+    description: null

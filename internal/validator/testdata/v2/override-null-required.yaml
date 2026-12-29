@@ -1,0 +1,3 @@
+# Helm deletes the required ticketing stanza.
+blueprintContract:
+  ticketing: null

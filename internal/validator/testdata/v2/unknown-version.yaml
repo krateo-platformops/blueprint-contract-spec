@@ -1,0 +1,5 @@
+blueprintContract:
+  version: v9
+  blueprint:
+    name: future-blueprint
+    displayName: Future Blueprint

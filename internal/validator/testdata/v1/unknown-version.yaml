@@ -1,0 +1,5 @@
+serviceContract:
+  version: v2
+  service:
+    name: future-service
+    displayName: Future Service
