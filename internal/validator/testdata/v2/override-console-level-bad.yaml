@@ -1,0 +1,3 @@
+blueprintContract:
+  sso:
+    requiresAcr: "level 2"

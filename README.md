@@ -25,7 +25,7 @@ a migration window; see [Migrating from v1](#migrating-from-v1-service-contract)
 | `identity` | Keycloak client, optional IdP broker, and the `groups` token mapper. |
 | `roleMapping` | Platform role/capability → the blueprint's **native** role, reconciled by the blueprint. No blueprint onboards without it. |
 | `capabilities` | Atomic human-readable permissions. Each renders one aggregation-labeled `ClusterRole` (`krateo.io/capability: "true"`, `rbac.krateo.io/aggregate-to-<role>: "true"`, title/enforcement/ACR annotations); ABAC capabilities additionally render a Kyverno `ClusterPolicy` (CEL). Predefined roles absorb them via `aggregationRule` on install. |
-| `sso` | Context deep-link URL template (`{org}`/`{tenant}`/`{namespace}`/`{project}` placeholders), optional pre-redirect step (e.g. token rescoping), and logout mode (`oidc-backchannel` default, `saml-slo` for SAML-only consoles) with aligned session TTL. |
+| `sso` | Context deep-link URL template (`{org}`/`{tenant}`/`{namespace}`/`{project}` placeholders), optional pre-redirect step (e.g. token rescoping), an optional level to sign in to the console (see [Console sign-in level](#console-sign-in-level-ssorequiresacr)), and logout mode (`oidc-backchannel` default, `saml-slo` for SAML-only consoles) with aligned session TTL. |
 | `usage` + `health` | `UsageRecord` emission shape (interval + typed metrics: `gauge`/`counter`/`capacity`) and a normalized health signal (`OK`/`Warning`/`Critical`/`Unknown`), consumed uniformly by dashboards and rating. |
 | `tagging` | Native tag support + whether the blueprint can patch tags (governance remediation). |
 | `ticketing` | Support-ticket category/subcategory, the required `routing.queue` (see [Support routing](#support-routing-ticketingroutingqueue)) and the default priority. |
@@ -99,6 +99,24 @@ the chart (it does not know the key). A platform core that predates the field ig
 capability exactly as before: **nothing is enforced** for the gate until the core is upgraded, and the
 capability's `requiresAcr` annotation keeps showing as today. A chart without `gate` behaves the same on
 every version.
+
+### Console sign-in level (`sso.requiresAcr`)
+
+Optional. The authentication level a person must have reached to sign in to the service's own console:
+
+```yaml
+sso:
+  requiresAcr: "urn:krateo:loa:2"   # a level of the platform's identity provider
+  deepLink:
+    urlTemplate: "https://console.example.com/{project}"
+```
+
+It applies to the client declared in `identity.keycloak.client`. The value is 1 to 63 letters, digits, `:`, `.`, `_` or
+`-`. When it is set, the validator also requires a `clientId` of 1 to 63 letters, digits, `.`, `_` or `-` that starts with
+a letter or digit, and the protocol `openid-connect`. A chart without it is unchanged.
+
+The field came with release 2.1.0, `version: v2` is unchanged. A chart that uses it takes the `values.schema.json` of that
+release or a later one, because the copy of 2.0.0 refuses the key. A platform that predates the field ignores it.
 
 ## Interfaces
 

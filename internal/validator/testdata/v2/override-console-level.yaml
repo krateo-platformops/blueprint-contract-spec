@@ -1,0 +1,3 @@
+blueprintContract:
+  sso:
+    requiresAcr: "urn:krateo:loa:2"

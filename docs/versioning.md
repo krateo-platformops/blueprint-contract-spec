@@ -33,6 +33,10 @@ keys is rejected.
 | Change | Effect on a chart that does not use it | Effect of using it on an older consumer |
 |---|---|---|
 | `capabilities[].gate` (optional, `enforcement: acr` only) | none | the previous validator refuses the chart (unknown key); a core that predates the field ignores it and enforces nothing for the gate |
+| `sso.requiresAcr` (optional) | none | the validator before 2.1.0, and a chart whose `values.schema.json` is the copy of an earlier release, refuse it (unknown key); a platform that predates the field ignores it |
+
+Since 2.1.0 a tag key may contain a dot ([interfaces.md](interfaces.md#tags)). No field changes; an adapter that filters tag
+keys lets it through.
 
 The run-time obligations of [interfaces.md](interfaces.md) are part of v2. They add no field and change nothing in what
 validates; a chart that validated before still validates. A later change that asks more of a conforming adapter is listed

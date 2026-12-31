@@ -32,6 +32,10 @@ platform trusts it and keeps no passwords of its own for them.
   address, MUST NOT be shown to a person.
 - **Before the redirect.** `preRedirect.type` `token-rescope` means a token for the person's context is obtained at
   `endpoint` first; `custom` is a step the blueprint MUST document; `none` or nothing means the link is followed directly.
+- **Level at sign-in.** `sso.requiresAcr`, optional, is the authentication level a person must have reached to sign in to
+  the service's console. It is a level of the platform's identity provider, and it applies to the client
+  `identity.keycloak.client`, with OpenID Connect. The identity provider asks for it during the sign-in; the service has
+  nothing to add. Left out, the console asks for no level of its own.
 - **What the link does not do.** It grants nothing: the service applies its own roles (below) to whoever arrives.
 - **Logout.** With `sso.logout.mode` `oidc-backchannel` the service MUST accept a back-channel logout at
   `backchannelLogoutUrl`, check the logout token as above, and end the person's sessions. With `saml-slo` it MUST take part
@@ -176,7 +180,7 @@ absorb, and it leaves them when the blueprint is removed.
 ## Tags
 
 A tag is a key and a value. On the platform it is a label of the blueprint instance. A key has no prefix, only letters,
-digits, `-` and `_`, starts and ends with a letter or digit, and is at most 63 characters; a value is at most 63.
+digits, `-`, `_` and `.`, starts and ends with a letter or digit, and is at most 63 characters; a value is at most 63.
 
 With `tagging.native: true`:
 
