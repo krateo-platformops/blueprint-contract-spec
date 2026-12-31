@@ -134,6 +134,8 @@ func ValidateValues(values map[string]interface{}) *Result {
 	if key == schemas.Key {
 		// capabilities[].gate: the rules a schema cannot say readably (v2 only; v1 has no gate).
 		res.Errors = append(res.Errors, checkGates(stanza)...)
+		// sso.requiresAcr: what it asks of the sign-in client it applies to.
+		res.Errors = append(res.Errors, checkConsoleLevel(stanza)...)
 		sort.Strings(res.Errors)
 	}
 	return res

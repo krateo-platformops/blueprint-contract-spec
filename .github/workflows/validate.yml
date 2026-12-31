@@ -82,3 +82,21 @@ jobs:
             echo "::error::helm accepted a document the validator rejects"
             exit 1
           fi
+
+      - name: Console sign-in level (the validator and Helm agree on a valid and an invalid one)
+        run: |
+          good=internal/validator/testdata/v2/override-console-level.yaml
+          bad=internal/validator/testdata/v2/override-console-level-bad.yaml
+          ./contract-validator -f "$good" charts/sample-blueprint
+          helm template test charts/sample-blueprint -f "$good" > /dev/null
+          if ./contract-validator -f "$bad" charts/sample-blueprint > validator.out 2>&1; then
+            echo "::error::the validator accepted an invalid level"
+            exit 1
+          fi
+          if helm template test charts/sample-blueprint -f "$bad" > helm.out 2>&1; then
+            echo "::error::helm accepted an invalid level"
+            exit 1
+          fi
+          cat validator.out helm.out
+          grep requiresAcr validator.out
+          grep requiresAcr helm.out

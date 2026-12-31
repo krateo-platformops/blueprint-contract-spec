@@ -140,6 +140,11 @@
           "required": ["deepLink", "logout"],
           "additionalProperties": false,
           "properties": {
+            "requiresAcr": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9:._-]{1,63}$",
+              "description": "Optional. The authentication level (ACR) a person must have reached to sign in to the service's console, for the client in identity.keycloak.client. Left out, the console asks for no level of its own."
+            },
             "deepLink": {
               "type": "object",
               "required": ["urlTemplate"],
