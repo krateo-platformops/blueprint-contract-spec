@@ -106,7 +106,7 @@ Optional. The authentication level a person must have reached to sign in to the 
 
 ```yaml
 sso:
-  requiresAcr: "urn:krateo:loa:2"   # a level of the platform's identity provider
+  requiresAcr: "urn:krateo:loa:2"   # the same names as in capabilities[].requiresAcr
   deepLink:
     urlTemplate: "https://console.example.com/{project}"
 ```
